@@ -1,0 +1,8 @@
+node_modules
+.quasar
+dist
+.git
+.vscode
+.env
+.env.*
+*.log
