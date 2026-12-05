@@ -1,37 +1,57 @@
-# Quasar Lab 1.1
+# Quasar Lab 1.2
 
-หน้าเว็บ Quasar แสดงขั้นตอนการทำงานด้วย Git และแนวคิด Image, Container, Volume และ Network
+Full-stack demo: Quasar SPA เสิร์ฟด้วย Nginx คุยกับ Express API ผ่าน network ของ Docker Compose
+
+ผู้ทำแล็บ: **6704101313 คัมภีร์  ชัยนรานนท์**
 
 ## เปิดเว็บบน Windows
 
-เปิด Docker Desktop แล้วดับเบิลคลิก `start-lab.cmd` ในโฟลเดอร์นี้ โปรแกรมจะ build เว็บด้วย Node.js 24 และเปิดหน้าที่ Nginx ให้บริการที่ http://localhost:8080 เมื่อพร้อม
+เปิด Docker Desktop แล้วดับเบิลคลิก `start-lab.cmd` ในโฟลเดอร์นี้ โปรแกรมจะ build ทั้ง frontend และ backend แล้วเปิดหน้าที่ Nginx ให้บริการที่ http://localhost:8080 เมื่อพร้อม
 
-ใช้คำสั่งเหล่านี้จากโฟลเดอร์หลักเพื่อเริ่ม ดูสถานะ และหยุดเว็บตามลำดับ
+ใช้คำสั่งเหล่านี้จากโฟลเดอร์หลักเพื่อเริ่ม ดูสถานะ ดู log และหยุดเว็บตามลำดับ
 
 ```sh
 docker compose up -d --build --wait
 docker compose ps
+docker compose logs backend
 docker compose down
 ```
 
-## ทดสอบ Docker โดยตรง
+สองบริการที่รัน
 
-หยุด Compose ด้วย `docker compose down` ก่อน เพื่อให้พอร์ต 8080 ว่าง
+| Service | พอร์ตบนเครื่อง | หน้าที่ |
+| --- | --- | --- |
+| `frontend` | 8080 | Nginx เสิร์ฟ Quasar SPA และ proxy `/api` ไปหา `backend` |
+| `backend` | 3000 | Express API `/api/demo` และ `/api/health` |
+
+ตรวจว่า API ทำงานผ่าน Nginx จริง
 
 ```sh
-docker build -t my-quasar-frontend ./frontend
-docker run --rm -d --name quasar-lab-frontend -p 127.0.0.1:8080:80 my-quasar-frontend
+curl http://localhost:8080/api/demo
 ```
 
-เปิด http://localhost:8080 แล้วหยุดด้วย `docker stop quasar-lab-frontend`
+## พัฒนาแบบ dev mode
 
-## พัฒนาและตรวจประวัติ
+รัน backend ก่อน
 
-หน้าเว็บอยู่ที่ `frontend/src/pages/IndexPage.vue` สำหรับ Windows CMD ที่ใช้ Docker Desktop ให้รันจากโฟลเดอร์หลัก
+```sh
+cd backend
+npm install
+npm start
+```
 
-```cmd
+แล้วเปิดอีกหน้าต่างรัน frontend โดยคัดลอก `frontend/.env.example` เป็น `frontend/.env` ก่อน (ชี้ไปที่ `http://localhost:3000`)
+
+```sh
 cd frontend
-docker run --rm -it -p 127.0.0.1:9000:9000 -e CHOKIDAR_USEPOLLING=true -e CHOKIDAR_INTERVAL=500 -v "%cd%:/app" -v /app/node_modules -w /app node:24-bookworm-slim sh -c "npm ci --include=optional && npm run dev -- --hostname 0.0.0.0 --port 9000"
+npm install
+npm run dev
 ```
 
-เปิด http://localhost:9000 เพื่อดูการแก้ไขระหว่างพัฒนา ดูประวัติการทำงานด้วย `git log --oneline --graph --all`
+เปิด http://localhost:9000 เพื่อดูการแก้ไขระหว่างพัฒนา
+
+## โครงสร้างและรายละเอียดเพิ่มเติม
+
+ดู [docs/README.md](docs/README.md) — มีคำอธิบายว่า API URL ทำงานต่างกันระหว่าง dev กับ Docker เพราะอะไร
+
+ดูประวัติการทำงานด้วย `git log --oneline --graph --all`
