@@ -7,3 +7,7 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Backend
+backend/logs/*
+!backend/logs/.gitkeep
