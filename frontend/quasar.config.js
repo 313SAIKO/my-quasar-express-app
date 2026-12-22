@@ -34,6 +34,11 @@ export default defineConfig((/* ctx */) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#build
     build: {
+      // Quasar รุ่นนี้ส่งเฉพาะตัวแปร QCLI_ เข้าหน้าเว็บ จึงต้องเปิดให้ VITE_ ด้วย
+      env: {
+        clientPrefix: ['QCLI_', 'VITE_']
+      },
+
       target: {
         // browser: 'baseline-widely-available',
         // node: 'node22'
