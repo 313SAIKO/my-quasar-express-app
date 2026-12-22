@@ -1,8 +1,19 @@
-# Quasar Lab 1.2
+# Quasar Lab 2.1
 
-Full-stack demo: Quasar SPA เสิร์ฟด้วย Nginx คุยกับ Express API ผ่าน network ของ Docker Compose
+Full-stack demo: Quasar SPA เสิร์ฟด้วย Nginx คุยกับ Express API ผ่าน network ของ Docker Compose และเก็บ Task ใน Supabase ด้วย Prisma 7
 
 ผู้ทำแล็บ: **6704101313 คัมภีร์  ชัยนรานนท์**
+
+## ตั้งค่าฐานข้อมูลก่อนรันครั้งแรก
+
+คัดลอก `backend/.env.example` เป็น `backend/.env` ใส่ `DATABASE_URL` จาก Supabase แล้วสร้างตาราง
+
+```sh
+cd backend
+npm install
+npx prisma migrate deploy
+npx prisma generate
+```
 
 ## เปิดเว็บบน Windows
 
@@ -22,12 +33,12 @@ docker compose down
 | Service | พอร์ตบนเครื่อง | หน้าที่ |
 | --- | --- | --- |
 | `frontend` | 8080 | Nginx เสิร์ฟ Quasar SPA และ proxy `/api` ไปหา `backend` |
-| `backend` | 3000 | Express API `/api/demo` และ `/api/health` |
+| `backend` | 3000 | Express API `/api/tasks`, `/api/demo` และ `/api/health` |
 
 ตรวจว่า API ทำงานผ่าน Nginx จริง
 
 ```sh
-curl http://localhost:8080/api/demo
+curl http://localhost:8080/api/tasks
 ```
 
 ## พัฒนาแบบ dev mode
@@ -36,8 +47,7 @@ curl http://localhost:8080/api/demo
 
 ```sh
 cd backend
-npm install
-npm start
+npm run dev
 ```
 
 แล้วเปิดอีกหน้าต่างรัน frontend โดยคัดลอก `frontend/.env.example` เป็น `frontend/.env` ก่อน (ชี้ไปที่ `http://localhost:3000`)

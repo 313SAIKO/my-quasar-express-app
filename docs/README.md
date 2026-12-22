@@ -4,6 +4,7 @@
 | --- | --- |
 | Lab 1.1 | สร้าง Quasar frontend, Git workflow, Dockerfile multi-stage, Docker Compose บริการเดียว |
 | Lab 1.2 | เพิ่ม Express API, เชื่อม frontend กับ backend, network + volume + healthcheck ใน Compose |
+| Lab 2.1 | เปลี่ยน backend เป็น TypeScript, ใช้ Prisma 7 กับ Supabase, ทำ CRUD `/api/tasks` และแสดง Task บนหน้าเว็บ |
 
 ผู้ทำแล็บ: **6704101313 คัมภีร์  ชัยนรานนท์**
 
@@ -23,7 +24,9 @@ my-quasar-express-app/
 │   ├── Dockerfile
 │   ├── .dockerignore
 │   ├── package.json
-│   ├── server.js
+│   ├── prisma.config.ts
+│   ├── prisma/        ← schema และ migrations
+│   ├── src/           ← server.ts, prisma.ts, routes/task.routes.ts
 │   └── logs/          ← ผูกกับ volume
 └── docs/
 ```
@@ -33,12 +36,14 @@ my-quasar-express-app/
 | Method | Path | ใช้ทำอะไร |
 | --- | --- | --- |
 | GET | `/api/demo` | คืนข้อมูล Advanced Git Workflow / Advanced Docker พร้อมชื่อและรหัสนักศึกษา และเขียน `logs/access.log` |
+| GET, POST | `/api/tasks` | ดูรายการทั้งหมด / สร้าง Task |
+| GET, PATCH, DELETE | `/api/tasks/:id` | ดู / แก้ / ลบ Task หนึ่งรายการ |
 | GET | `/api/health` | ใช้โดย healthcheck ของ Docker ไม่เขียน log |
 
 ## วิธี API URL ทำงาน
 
 - **Dev** — `frontend/.env` ตั้ง `VITE_API_URL=http://localhost:3000` แล้ว axios ยิงตรงไปที่ backend ที่รันแยก
-- **Docker** — ไม่มี `.env` ใน image (ถูก `.dockerignore` กันไว้) ทำให้ `VITE_API_URL` ว่าง axios จึงยิงเป็น path สัมพัทธ์ `/api/demo` ไปที่ Nginx แล้ว Nginx proxy ต่อไปที่ `http://backend:3000` ผ่าน network `app-network`
+- **Docker** — ไม่มี `.env` ใน image (ถูก `.dockerignore` กันไว้) ทำให้ `VITE_API_URL` ว่าง axios จึงยิงเป็น path สัมพัทธ์ `/api/tasks` ไปที่ Nginx แล้ว Nginx proxy ต่อไปที่ `http://backend:3000` ผ่าน network `app-network`
 
 เหตุผล: Vite ฝังค่า env ตอน build ดังนั้นการตั้ง `environment:` ให้ container ของ frontend หลัง build เสร็จจะไม่มีผล และชื่อ `backend` ก็ resolve ได้แค่ภายใน network ของ Docker ไม่ใช่ใน browser ของผู้ใช้
 

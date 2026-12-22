@@ -4,3 +4,4 @@ logs
 .gitignore
 npm-debug.log*
 .env
+dist
